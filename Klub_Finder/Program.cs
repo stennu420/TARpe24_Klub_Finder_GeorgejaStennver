@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Klub_Finder.Data;
+using Klub_Finder.Models;
+using Microsoft.Extensions.Options;
 namespace Klub_Finder
 {
     public class Program
@@ -8,6 +12,14 @@ namespace Klub_Finder
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+           
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+                    options.UseSqlServer(connectionString));
+
+            builder.Services.AddDefaultIdentity<User>(Options => Options.SignIn.RequireConfirmedAccount = true)
+                    .AddEntityFrameworkStores<ApplicationDbContext>();
+           
 
             var app = builder.Build();
 
@@ -24,12 +36,14 @@ namespace Klub_Finder
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
-
+           
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
 
+            app.MapRazorPages();
             app.Run();
         }
     }
