@@ -1,6 +1,7 @@
-using Microsoft.EntityFrameworkCore;
 using Klub_Finder.Data;
 using Klub_Finder.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 namespace Klub_Finder
 {
@@ -17,9 +18,13 @@ namespace Klub_Finder
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                     options.UseSqlServer(connectionString));
 
-            builder.Services.AddDefaultIdentity<User>(Options => Options.SignIn.RequireConfirmedAccount = true)
-                    .AddEntityFrameworkStores<ApplicationDbContext>();
-           
+            builder.Services.AddDefaultIdentity<User>(options =>
+            {
+                options.SignIn.RequireConfirmedAccount = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
 
             var app = builder.Build();
 

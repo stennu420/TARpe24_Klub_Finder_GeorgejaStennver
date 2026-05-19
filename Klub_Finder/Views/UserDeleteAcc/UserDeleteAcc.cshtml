@@ -1,0 +1,31 @@
+﻿@model Klub_Finder.Models.User
+
+@{
+    ViewData["Title"] = "Minu konto";
+}
+
+<h1>Minu konto</h1>
+
+<div class="card p-4">
+    <h3>Kasutaja andmed</h3>
+
+    <p><strong>ID:</strong> @Model.Id</p>
+    <p><strong>Eesnimi:</strong> @Model.FirstName</p>
+    <p><strong>Perenimi:</strong> @Model.LastName</p>
+    <p><strong>Vanus:</strong> @Model.Age</p>
+    <p><strong>Hüüdnimi:</strong> @Model.Nickname</p>
+    <p><strong>Email:</strong> @Model.Email</p>
+    <p><strong>Telefon:</strong> @Model.Phone</p>
+    <p><strong>Linn:</strong> @Model.City</p>
+    <p><strong>Registreeritud:</strong> @Model.RegistreerimisKuupaev</p>
+</div>
+
+<br />
+
+<form asp-controller="UserDeleteAcc" asp-action="DeleteAccount" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Kustuta kasutaja
+    </button>
+</form>
