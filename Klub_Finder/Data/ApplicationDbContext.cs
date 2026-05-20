@@ -12,5 +12,6 @@ namespace Klub_Finder.Data
         }
 
         public DbSet<Klubi> Klubid { get; set; }
+        public DbSet<Jook> Jook { get; set; }
     }
 }
