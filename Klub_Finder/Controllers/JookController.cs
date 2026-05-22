@@ -15,8 +15,8 @@ namespace Klub_Finder.Controllers
         }
         public async Task<IActionResult> Index()
         {
-            var joogid = await _context.Jook.ToListAsync();
-            return View(joogid);
+            var Jook = await _context.Jook.ToListAsync();
+            return View(Jook);
         }
 
         
@@ -25,11 +25,29 @@ namespace Klub_Finder.Controllers
             return View();
         }
 
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Jook jook)
         {
+            if (jook.ImageFile != null)
+            {
+                string folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images");
+
+                if (!Directory.Exists(folder))
+                    Directory.CreateDirectory(folder);
+
+                string fileName = Guid.NewGuid().ToString() + Path.GetExtension(jook.ImageFile.FileName);
+                string filePath = Path.Combine(folder, fileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await jook.ImageFile.CopyToAsync(stream);
+                }
+
+                jook.ImagePath = "/images/" + fileName;
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Jook.Add(jook);
@@ -40,7 +58,7 @@ namespace Klub_Finder.Controllers
             return View(jook);
         }
 
-        
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var jook = await _context.Jook.FindAsync(id);
@@ -50,10 +68,9 @@ namespace Klub_Finder.Controllers
                 return NotFound();
             }
 
-            return View(jook);
+            return View("~/Views/Jook/Edit.cshtml", jook);
         }
 
-        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Jook jook)
@@ -70,10 +87,10 @@ namespace Klub_Finder.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(jook);
+            return View("~/Views/Jook/Edit.cshtml", jook);
         }
 
-        
+
         public async Task<IActionResult> Delete(int id)
         {
             var jook = await _context.Jook
